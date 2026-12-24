@@ -93,7 +93,8 @@ Found 06cb:00be
     EP 1 OUT (0x01): Bulk, wMaxPacketSize 64, bInterval 0
     EP 1 IN  (0x81): Bulk, wMaxPacketSize 64, bInterval 0
     EP 3 IN  (0x83): Interrupt, wMaxPacketSize 8, bInterval 4
-    ```
+```
+  
 ## Safety rules followed
 
 - **Passive only.** The tool never claims an interface and never sends a
