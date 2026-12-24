@@ -9,13 +9,14 @@ ThinkPad L13 Yoga running Fedora.
 |---|---|
 | Descriptor analysis | Done: see [docs/descriptors.md](docs/descriptors.md) |
 | Read-only libusb tool | Done: see [src/usbinfo.c](src/usbinfo.c) |
-| Traffic capture (usbmon/Wireshark) | **Not performed** |
-| Protocol decoding | **Not performed**: see [docs/protocol.md](docs/protocol.md) |
+| Traffic capture (usbmon/Wireshark) | Done, limited: control transfers only, no data-endpoint traffic without a driver |
+| Protocol decoding | **Not possible with this data**: see [docs/protocol.md](docs/protocol.md) |
 
 This is **not** a driver. The sensor uses a vendor-specific protocol that is
 likely complex and possibly encrypted, so writing a driver was out of scope.
-The project stopped after the descriptor stage. The capture and decoding
-steps are documented as future work, not as results.
+Passive captures showed only standard control transfers; the sensor sent
+nothing on its data endpoints without a driver, so no protocol was decoded.
+See `docs/protocol.md` for the evidence and limits.
 
 ## What was learned
 
@@ -48,7 +49,51 @@ Then:
 
 The tool matches by VID:PID because USB addresses change between boots. It
 lists all devices, then prints the descriptors and endpoints of the match.
+## Example output from my device:
+```bash
+ make usbinfo
+gcc -Wall -Wextra -O2 -I/usr/include/libusb-1.0 -o usbinfo src/usbinfo.c -lusb-1.0
+❯ ./usbinfo
+6 USB device(s) on the system:
+  1d6b:0003
+  056a:51f6
+  06cb:00be
+  13d3:56a6
+  8087:0aaa
+  1d6b:0002
 
+Found 06cb:00be
+  bcdUSB 2.00, speed: Full Speed (12 Mbps)
+  Device class 255, subclass 16, protocol 255
+  bMaxPacketSize0 8 (control endpoint)
+  iManufacturer 0, iProduct 0, iSerial 1 (value REDACTED)
+  Configurations: 1
+  Configuration 1: 1 interface(s), bmAttributes 0xa0 (remote wakeup), MaxPower raw value 50 (x2 mA at Full Speed = 100 mA)
+  Interface 0 (alt 0): class 255, subclass 0, protocol 0, 3 endpoint(s)
+    EP 1 OUT (0x01): Bulk, wMaxPacketSize 64, bInterval 0
+    EP 1 IN  (0x81): Bulk, wMaxPacketSize 64, bInterval 0
+    EP 3 IN  (0x83): Interrupt, wMaxPacketSize 8, bInterval 4
+❯ ./usbinfo 06cb 00be
+6 USB device(s) on the system:
+  1d6b:0003
+  056a:51f6
+  06cb:00be
+  13d3:56a6
+  8087:0aaa
+  1d6b:0002
+
+Found 06cb:00be
+  bcdUSB 2.00, speed: Full Speed (12 Mbps)
+  Device class 255, subclass 16, protocol 255
+  bMaxPacketSize0 8 (control endpoint)
+  iManufacturer 0, iProduct 0, iSerial 1 (value REDACTED)
+  Configurations: 1
+  Configuration 1: 1 interface(s), bmAttributes 0xa0 (remote wakeup), MaxPower raw value 50 (x2 mA at Full Speed = 100 mA)
+  Interface 0 (alt 0): class 255, subclass 0, protocol 0, 3 endpoint(s)
+    EP 1 OUT (0x01): Bulk, wMaxPacketSize 64, bInterval 0
+    EP 1 IN  (0x81): Bulk, wMaxPacketSize 64, bInterval 0
+    EP 3 IN  (0x83): Interrupt, wMaxPacketSize 8, bInterval 4
+    ```
 ## Safety rules followed
 
 - **Passive only.** The tool never claims an interface and never sends a
@@ -63,5 +108,5 @@ lists all devices, then prints the descriptors and endpoints of the match.
 ## Related work
 
 [synaTudor](https://github.com/Popax21/synaTudor) is a community project that
-runs the Windows Synaptics driver on Linux. I built it on Fedora but did not
-get it working (fprintd reported no devices) and did not investigate further.
+runs the Windows Synaptics driver on Linux. I built it on Fedora system but did not
+get it working (fprintd reported no devices) and did not investigate further.There are restrictions in userspace and huge security concerns which make communication to device impossible currently.
