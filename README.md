@@ -7,7 +7,7 @@ ThinkPad L13 Yoga running Fedora.
 
 | Part | Status |
 |---|---|
-| Descriptor analysis | Done: see [docs/descriptors.md](docs/descriptors.md) |
+| Descriptor analysis | Done: see [docs/fingerprint_desc.txt](docs/fingerprint_desc.txt) |
 | Read-only libusb tool | Done: see [src/usbinfo.c](src/usbinfo.c) |
 | Traffic capture (usbmon/Wireshark) | Done, limited: control transfers only, no data-endpoint traffic without a driver |
 | Protocol decoding | **Not possible with this data**: see [docs/protocol.md](docs/protocol.md) |
