@@ -1,0 +1,14 @@
+# Raw captures may contain biometric data or other devices' traffic
+*.pcap
+*.pcapng
+*.cap
+
+# Build output
+usbinfo
+*.o
+
+# Never commit vendor binaries
+*.exe
+*.dll
+*.sys
+*.cab
